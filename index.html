@@ -243,6 +243,15 @@ h1,h2{background:linear-gradient(90deg,#fff3c4,#f5c518 45%,#fff);-webkit-backgro
  <div class="row"><span>چت هوش مصنوعی<div class="small">روزی ۲۰ پیام رایگان</div></span><button class="chip" onclick="toast('🤖 چت AI باز شد؛ پیامت رو توی بات بفرست')">شروع</button></div>
  <div class="row"><span>ساخت پرامپت حرفه‌ای<div class="small">ایده‌ت رو به پرامپت آماده تبدیل کن</div></span><button class="chip" onclick="toast('✍️ موضوعت رو توی بات بفرست، پرامپتش رو بگیر')">شروع</button></div>
  <div class="row"><span>ترجمه و خلاصه‌سازی<div class="small">متن بفرست، خروجی بگیر</div></span><button class="chip" onclick="toast('📝 متنت رو توی بات بفرست')">شروع</button></div></div>
+
+ <div class="card">
+  <h2>🎨 ساخت عکس رایگان دالاس</h2>
+  <p class="sub">پرامپت رو انگلیسی بنویس؛ روزی ۲ عکس رایگان با هوش مصنوعی.</p>
+  <input id="imgPrompt" placeholder="a golden star over Dallas skyline at night"
+   style="width:100%;padding:14px;border-radius:14px;border:1px solid #f5c518;background:#04101f;color:#fff;font-size:16px">
+  <button class="btn gold" onclick="makeImage()">🎨 بساز</button>
+  <img id="imgOut" style="width:100%;border-radius:16px;display:none;margin-top:12px">
+ </div>
 </section>
 
 <section class="page" id="p-points">
@@ -578,6 +587,16 @@ if(ts)ts.onclick=()=>{tapBuf++;tapToday++;
   if(r.ok){tapToday=r.taps;document.getElementById('tapCount').textContent=fa(r.taps)+' / ۵۰۰';
    if(r.earned)toast('⭐ +'+fa(r.earned)+' امتیاز واقعی گرفتی!');applyUser(r.user)}
   else toast('برای امتیاز واقعی، از داخل بات بازش کن ⭐')},1200)};
+
+
+async function makeImage(){let p=document.getElementById('imgPrompt').value.trim();
+ if(!p)return toast('اول پرامپت رو بنویس 🎨');
+ toast('در حال ساخت عکس… ⏳');
+ let r=await api('/image',{prompt:p});
+ if(!r.ok)return toast(r.error=='daily_limit'?'۲ عکس رایگان امروز تموم شد؛ فردا دوباره 🎨':'ساخت عکس الان در دسترس نیست');
+ let im=document.getElementById('imgOut');
+ im.src='data:image/jpeg;base64,'+r.image;im.style.display='block';
+ toast('🎉 ساخته شد! '+fa(r.left)+' عکس رایگان دیگه داری')}
 
 renderProducts();render();
 </script></body></html>
