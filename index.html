@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>دالاس DALLAS — فروشگاه</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:Vazirmatn,system-ui,sans-serif}
@@ -493,6 +494,60 @@ function luckyGame(){let n=1+Math.floor(Math.random()*9);
  toast('🔢 عدد شانس امروز دالاس: <b>'+fa(n)+'</b> — اگه حدست همین بود اسکرین بگیر، ۵۰ امتیازت محفوظه')}
 function comboGame(){toast('🧩 کمبوی امروز: سه محصول رو به علاقه‌مندی اضافه کن تا کد ۱۰۰ امتیازی باز بشه')}
 function predictGame(){toast('📈 پیش‌بینیت ثبت شد؛ فردا اگه درست بود ۳۰ امتیاز می‌گیری')}
+
+
+// --- v8 real account API ---
+const API='https://dallas-api.khoshhallmojtaba144.workers.dev';
+const TG=window.Telegram&&Telegram.WebApp?Telegram.WebApp:null;
+if(TG){TG.ready();TG.expand()}
+const INIT=TG?TG.initData:'';
+let ME=null;
+async function api(path,body={}){try{
+ let r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({initData:INIT,...body})});
+ return await r.json()}catch(e){return{ok:false,error:'net'}}}
+function applyUser(u){if(!u)return;ME=u;S.pts=u.points;S.wallet=u.wallet;S.streak=u.streak;
+ profName.textContent=u.name||'عضو دالاس';
+ profUser.textContent=u.username?'@'+u.username:'حساب واقعی تلگرام تو';
+ if(u.photo){profPhoto.src=u.photo;profPhoto.style.display='block';profAvatar.style.display='none'}
+ profPts.textContent=fa(u.points);profStreak.textContent=fa(u.streak)+' روز';
+ profLessons.textContent=fa(u.lessons||0);render()}
+async function loadMe(){if(!INIT){profUser.textContent='برای حساب واقعی، از داخل بات تلگرام بازش کن ⭐';return}
+ let r=await api('/state');if(r.ok)applyUser(r.user);
+ let lb=await api('/leaderboard');
+ if(lb.ok&&lb.top&&lb.top.length){let el=document.getElementById('leaderboard');
+  if(el)el.innerHTML=lb.top.map((x,i)=>`<div class="row"><span>${fa(i+1)}. ${x.name}</span><b>${fa(x.points)} ⭐</b></div>`).join('')}}
+loadMe();
+fetch(API+'/rate').then(r=>r.json()).then(d=>{if(d.rate){window.RATE_LIVE=d.rate;
+ document.querySelectorAll('.ticker div').forEach(e=>e.innerHTML=e.innerHTML.replace(/نرخ دلار امروز[^•]*/,'نرخ دلار امروز '+fa(d.rate)+' تومان '))}}).catch(()=>{});
+async function realSpin(){let r=await api('/spin');
+ if(!r.ok)return toast(r.error=='already_spun'?'گردونه امروز رو چرخوندی؛ فردا دوباره 🎡':'اول از داخل بات بازش کن ⭐');
+ applyUser(r.user);confetti();
+ toast('🎉 برنده شدی: <b>'+r.label+'</b>'+(r.code?'<br>کدت: <b>'+r.code+'</b>':''))}
+async function realCheckin(){let r=await api('/checkin');
+ if(!r.ok)return toast('پاداش امروز رو گرفتی؛ فردا برگرد 🔥');
+ applyUser(r.user);confetti();
+ toast('🔥 روز '+fa(r.streak)+' استریک! '+(r.code?'کد ۱۵٪: <b>'+r.code+'</b>':'+'+fa(r.points)+' امتیاز'))}
+async function realBox(){let r=await api('/box');
+ if(!r.ok)return toast('۳۰ امتیاز لازم داری ⭐');
+ applyUser(r.user);confetti();
+ toast('🎁 جعبه شانس: <b>'+r.label+'</b>'+(r.code?'<br>کدت: <b>'+r.code+'</b>':''))}
+function certDownload(){if(!ME||(ME.lessons||0)<10)return toast('🏅 گواهی بعد از ۱۰ درس آکادمی صادر می‌شه؛ الان '+fa(ME?ME.lessons||0:0)+' درس داری');
+ let c=document.createElement('canvas');c.width=1200;c.height=800;let x=c.getContext('2d');
+ let g=x.createLinearGradient(0,0,1200,800);g.addColorStop(0,'#04101f');g.addColorStop(1,'#123f9e');
+ x.fillStyle=g;x.fillRect(0,0,1200,800);x.strokeStyle='#f5c518';x.lineWidth=10;x.strokeRect(40,40,1120,720);
+ x.fillStyle='#f5c518';x.font='bold 64px Vazirmatn,sans-serif';x.textAlign='center';
+ x.fillText('⭐ DALLAS ACADEMY ⭐',600,190);
+ x.fillStyle='#fff';x.font='bold 48px Vazirmatn,sans-serif';
+ x.fillText(ME.name,600,360);
+ x.font='32px Vazirmatn,sans-serif';x.fillStyle='#cfe6ff';
+ x.fillText('گواهی پایان دوره آکادمی دالاس',600,460);
+ x.fillText(new Date().toLocaleDateString('fa-IR'),600,560);
+ let a=document.createElement('a');a.download='dallas-certificate.png';a.href=c.toDataURL();a.click()}
+
+spin=function(){realSpin()};
+claimDay=function(){realCheckin()};
+openCase=function(){realBox()};
 
 renderProducts();render();
 </script></body></html>
