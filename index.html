@@ -220,6 +220,17 @@ h1,h2{background:linear-gradient(90deg,#fff3c4,#f5c518 45%,#fff);-webkit-backgro
  </div></div>
  <div class="card"><h2>🎯 مأموریت‌ها</h2><div id="missions"></div></div>
  <div class="card"><h2>🏆 جدول برترین‌ها</h2><div id="board"></div></div>
+
+ <div class="card">
+  <h2>🏟 آرنای دالاس</h2>
+  <p class="sub">بازی کن، امتیاز ببر، تخفیف و اشتراک بگیر. برترین‌های هفته جایزه اشتراک می‌گیرن.</p>
+  <div class="row"><span>📈 پیش‌بینی دلار فردا</span><b id="arenaRate">—</b></div>
+  <p class="sub">۱۰ تا ۱۰۰ امتیاز شرط ببند؛ درست بگی دو برابرش برمی‌گرده.</p>
+  <button class="btn gold" onclick="predict('up')">📈 دلار بالا می‌ره — شرط ۲۰ امتیاز</button>
+  <button class="btn" onclick="predict('down')">📉 دلار پایین میاد — شرط ۲۰ امتیاز</button>
+  <div class="row"><span>🎟 قرعه شبانه</span><b>بلیت با ۲۰ امتیاز در بات</b></div>
+  <div class="row"><span>🏆 لیگ هفته</span><b>نفر اول: کد تخفیف ۲۰٪</b></div>
+ </div>
 </section>
 
 <section class="page" id="p-ai">
@@ -597,6 +608,11 @@ async function makeImage(){let p=document.getElementById('imgPrompt').value.trim
  let im=document.getElementById('imgOut');
  im.src='data:image/jpeg;base64,'+r.image;im.style.display='block';
  toast('🎉 ساخته شد! '+fa(r.left)+' عکس رایگان دیگه داری')}
+
+
+async function predict(dir){let r=await api('/predict',{dir,stake:20,rate:window.RATE_LIVE||291000});
+ if(!r.ok)return toast(r.error=='points'?'۲۰ امتیاز لازم داری ⭐':'پیش‌بینی امروز رو ثبت کردی 📈');
+ applyUser(r.user);toast('🏟 شرطت ثبت شد! فردا نتیجه‌ش معلوم می‌شه')}
 
 renderProducts();render();
 </script></body></html>
