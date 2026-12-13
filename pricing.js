@@ -80,7 +80,9 @@
 
   function displayPrice(plan, assessment) {
     if (!plan || !plan.available) return null;
-    return assessment.campaignLive ? plan.final : plan.price;
+    var v = assessment.campaignLive ? plan.final : plan.price;
+    // Rule 4: a 0 / missing price is never a sale price (ask the bot instead).
+    return (typeof v === 'number' && v > 0) ? v : null;
   }
 
   function fromPrice(product, assessment) {
